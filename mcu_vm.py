@@ -2085,7 +2085,9 @@ poll();
 def main():
     _utf8_stdio()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--firmware", default=default_firmware())
+    ap.add_argument("--firmware", nargs="?", const=default_firmware(),
+                    default=default_firmware(),
+                    help="固件路径（省略则用 firmware/ 下的默认镜像）")
     ap.add_argument("--uid", nargs=3, default=["1A2B3C4D", "5E6F7081", "92A3B4C5"])
     ap.add_argument("--ticks", type=int, default=2500)
     ap.add_argument("--ipt", type=int, default=4000, help="每个 step 执行的指令数")

@@ -39,9 +39,20 @@ UID 从哪来
 """
 
 import argparse
+import os
 import struct
 import sys
 import zlib
+
+
+def default_firmware():
+    """默认镜像路径：K5_FW 环境变量 > firmware/ > 当前目录"""
+    for cand in (os.environ.get("K5_FW"),
+                 os.path.join("firmware", "firmware_decrypted.bin"),
+                 "firmware_decrypted.bin"):
+        if cand and os.path.isfile(cand):
+            return cand
+    return os.path.join("firmware", "firmware_decrypted.bin")
 
 BASE = 0x08002800          # 真实链接基址 (VTOR 指向的向量表所在)
 
@@ -234,7 +245,9 @@ def fmt_pin(pin):
 def main():
     _utf8_stdio()
     ap = argparse.ArgumentParser(description="泉盛 UV-K6 V3 PIN / AUTH 注册机")
-    ap.add_argument("--firmware", default=default_firmware())
+    ap.add_argument("--firmware", nargs="?", const=default_firmware(),
+                    default=default_firmware(),
+                    help="固件路径（省略则用 firmware/ 下的默认镜像）")
     ap.add_argument("--uid", nargs="+", help="3 个 32-bit UID word (hex)")
     ap.add_argument("--uid-file", help="每行 3 个 hex word 的文件")
     ap.add_argument("--auth", metavar="PATH", help="额外输出 28 字节 AUTH 记录")

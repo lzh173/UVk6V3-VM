@@ -1,0 +1,9 @@
+fix(cli): pin_keygen.py 缺少 default_firmware 定义，一运行就 NameError
+
+打包改造时把 --firmware 的默认值换成 default_firmware()，但
+pin_keygen.py 不 import mcu_vm（纯计算脚本），函数根本不存在：
+
+    NameError: name 'default_firmware' is not defined
+
+补上自带实现（K5_FW 环境变量 > firmware/ > 当前目录），
+并让 --firmware 变成 nargs="?"：不带参数也能用，直接落到默认镜像。
